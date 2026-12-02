@@ -2,10 +2,10 @@ from database import Base
 from sqlalchemy import Column, Integer, String, Date, DateTime, Boolean
 from sqlalchemy.sql import func
 
-class Barbar(Base):
+class Barber(Base):
     __tablename__="barbers"
     id=Column(Integer,primary_key=True, index=True)
     name=Column(String(50))
     lastname=Column(String(50))
     phone=Column(String(11))
-    isActive=Column(Boolean(True))
+    isActive=Column(Boolean,default=True)
