@@ -1,4 +1,4 @@
-from pydantic import BaseModel,EmailStr,field_validator,ValidationInfo
+from pydantic import BaseModel,EmailStr,field_validator,ValidationInfo,ConfigDict
 from datetime import date
 from datetime import date, datetime
 import re
@@ -10,9 +10,9 @@ class CustomerResponse(BaseModel):
     phone:str
     birth_date: date | None = None
     email: str | None = None
-    created_at:date
+    created_at:datetime
     is_active:bool
-
+    model_config = ConfigDict(from_attributes=True)
 
 class CustomerCreate(BaseModel):
     first_name:str

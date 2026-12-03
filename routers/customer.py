@@ -1,8 +1,8 @@
-from fastapi import APIRouter,Depends,HTTPException
+from fastapi import APIRouter,Depends,HTTPException,Query
 from models.customer import Customer
 from sqlalchemy.orm import Session
 from database import get_db
-from schemas.customer import CustomerCreate
+from schemas.customer import CustomerCreate,CustomerResponse
 
 router = APIRouter()
 
@@ -30,3 +30,13 @@ def coustemer(coustemer:CustomerCreate,db:Session=Depends(get_db)):
     db.commit()
     db.refresh(new_coustemer)
     return new_coustemer
+
+@router.get("/", summary="Müşterileri gör", response_model=list[CustomerResponse])
+def musterileri_gor(search: str | None = Query(None),db: Session = Depends(get_db)
+):
+    query = db.query(Customer)
+
+    if search:
+        query = query.filter(Customer.first_name.ilike(f"%{search}%"))
+
+    return query.all()
