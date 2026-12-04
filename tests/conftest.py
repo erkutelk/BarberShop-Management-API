@@ -74,3 +74,48 @@ def sac_tasarimi_sil(client):
         return response
 
     return _sac_tasarimi_sil_
+
+@pytest.fixture
+def sac_tasarimi_guncelle(client):
+    def _sac_tasarimi_guncelle(
+        guncelle_id,
+        hairstyles_name="Güncellenen Saç",
+        description="Güncellenen açıklama",
+        isActive=True,
+        price=500
+    ):
+        data = {
+            "hairstyles_name": hairstyles_name,
+            "description": description,
+            "isActive": isActive,
+            "price": price
+        }
+
+        response = client.patch(
+            f"/hair-style/update/{guncelle_id}",
+            json=data
+        )
+
+        return response
+
+    return _sac_tasarimi_guncelle
+
+@pytest.fixture
+def get_hair(client):
+    def _get_hair_design(sac_id):
+        response = client.get(f"/hair-style/{sac_id}")
+        return response
+
+    return _get_hair_design
+
+from faker import Faker
+fake = Faker("tr_TR")
+
+@pytest.fixture
+def rastgele_sac_verisi():
+    return {
+        "hairstyles_name": fake.name(),
+        "description": fake.text(max_nb_chars=100),
+        "isActive": fake.boolean(),
+        "price": fake.random_int(min=100, max=2000)
+    }

@@ -30,6 +30,10 @@ def sac_getir(db: Session = Depends(get_db)):
 @router.get('/{id}',response_model=hair_design_get,summary='Id değerine göre saç getir')
 def sac_getir(id:int,db: Session = Depends(get_db)):
     hair_first = db.query(Hairstyles).filter(Hairstyles.id == id).first()
+
+    if hair_first is None:
+        raise HTTPException(status_code=404,detail="Seçtiğiniz saç tasarımı bulunamadı")
+
     return hair_first
 
 @router.patch('/update/{sacGuncelle}',response_model=hair_design_create)
@@ -37,7 +41,8 @@ def Sac_Guncelle(sacGuncelle:int,sac_guncelle:hair_design_update,db: Session = D
     guncelle = db.query(Hairstyles).filter(Hairstyles.id == sacGuncelle).first()
 
     if guncelle is None:
-        return {"message": "Hair style not found"}
+        raise HTTPException(status_code=404,detail="Seçtiğiniz saç tasarımı bulunamadı")
+        
 
 
     if sac_guncelle.hairstyles_name is not None:
@@ -64,8 +69,10 @@ def sac_sil(delete_id:int,db:Session = Depends(get_db)):
     book_delete = db.query(Hairstyles).filter(Hairstyles.id == delete_id).first()
 
     if book_delete is None:
-        return {'message':'seçtiğiniz berber bulunamamıştır'}
-
+        raise HTTPException(
+            status_code=404,
+            detail="Seçtiğiniz saç tasarımı bulunamadı"
+        )
     db.delete(book_delete)
     db.commit()
 
