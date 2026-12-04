@@ -1,4 +1,6 @@
+
 import pytest
+
 
 @pytest.mark.parametrize(
     "hairstyles_name, description, isActive, price, status_code",
@@ -16,7 +18,7 @@ import pytest
         pytest.param("Saç Tasarımı", "Açıklama", True, "0", 422, id="sifir_fiyat - Negatif Test"),
     ],
 )
-def test_sac_tasarimi_ekle(
+def test_sac_tasarimi_ekleme_validasyon_kontrolleri(
     sac_tasarimi_ekle,
     sac_tasarimi_sil,
     hairstyles_name,
@@ -55,7 +57,9 @@ def test_sac_tasarimi_ekle(
             sac_tasarimi_sil(body["id"])
 
 
-def test_butun_sac_tasarimlarini_getir(client, sac_tasarimi_ekle, sac_tasarimi_sil, rastgele_sac_verisi):
+def test_tum_sac_tasarimlarini_listeleme(
+    client, sac_tasarimi_ekle, sac_tasarimi_sil, rastgele_sac_verisi
+):
     Eklenen_saclar = []
 
     for a in range(1, 4):
@@ -84,7 +88,7 @@ def test_butun_sac_tasarimlarini_getir(client, sac_tasarimi_ekle, sac_tasarimi_s
     assert response.status_code == 200
 
 
-def test_sac_tasarimi_guncelle(
+def test_mevcut_sac_tasarimini_guncelleme(
     sac_tasarimi_ekle,
     sac_tasarimi_guncelle,
     get_hair,
@@ -109,19 +113,19 @@ def test_sac_tasarimi_guncelle(
     assert sac_tasarimi_sil(sac_id).status_code == 200
 
 
-def test_olmayan_sac_tasarimi_silindi_olmayan_id(sac_tasarimi_sil):
+def test_mevcut_olmayan_sac_tasarimini_silme_hatasi(sac_tasarimi_sil):
     sac_tasarimi = sac_tasarimi_sil(100)
     assert sac_tasarimi.json()['detail'] == "Seçtiğiniz saç tasarımı bulunamadı"
 
 
-def test_olmayan_sac_tasarimi_getir_olmayan_id(get_hair):
+def test_mevcut_olmayan_sac_tasarimini_getirme_hatasi(get_hair):
     response = get_hair("57")
 
     assert response.status_code == 404
     assert response.json()['detail'] == "Seçtiğiniz saç tasarımı bulunamadı"
 
 
-def test_olmayan_sac_tasarimi_guncelle_olmayan_id(sac_tasarimi_guncelle):
+def test_mevcut_olmayan_sac_tasarimini_guncelleme_hatasi(sac_tasarimi_guncelle):
     sac_tasarimi_guncelle_object = sac_tasarimi_guncelle("80")
 
     assert sac_tasarimi_guncelle_object.status_code == 404
