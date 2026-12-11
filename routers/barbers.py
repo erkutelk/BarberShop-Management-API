@@ -18,3 +18,12 @@ def barber_add(barber_add:barbersResponseCreate,db:Session=Depends(get_db)):
     db.commit()
     db.refresh(new_barber)
     return new_barber
+
+@router.get("barber/info/{id}")
+def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
+
+    berber_get=db.query(Barber).filter(Barber.id==id).first()
+    if berber_get is None:
+        raise HTTPException(status_code=404,detail="This staff is not available")
+    return berber_get
+
