@@ -66,14 +66,14 @@ def Sac_Guncelle(sacGuncelle:int,sac_guncelle:hair_design_update,db: Session = D
 
 @router.delete('/delete-design/{delete_id}')
 def sac_sil(delete_id:int,db:Session = Depends(get_db)):
-    book_delete = db.query(Hairstyles).filter(Hairstyles.id == delete_id).first()
+    hair_delete = db.query(Hairstyles).filter(Hairstyles.id == delete_id).first()
 
-    if book_delete is None:
+    if hair_delete is None:
         raise HTTPException(
             status_code=404,
             detail="Seçtiğiniz saç tasarımı bulunamadı"
         )
-    db.delete(book_delete)
+    db.delete(hair_delete)
     db.commit()
 
     return {'message':'Personel başaryla silinmiştir'}

@@ -27,3 +27,21 @@ def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
         raise HTTPException(status_code=404,detail="This staff is not available")
     return berber_get
 
+
+@router.delete("/barber/delete/{id}")
+def barber_sil(id: int, db: Session = Depends(get_db)):
+
+    berber_delete = db.query(Barber).filter(Barber.id == id).first()
+
+    if not berber_delete:
+        raise HTTPException(
+            status_code=404,
+            detail="Berber bulunamadı"
+        )
+
+    db.delete(berber_delete)
+    db.commit()
+
+    return {
+        "message": f"Berber başarıyla silindi. ID: {id}"
+    }
