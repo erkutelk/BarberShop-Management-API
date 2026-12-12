@@ -19,3 +19,10 @@ class barbersResponseCreate(BaseModel):
     lastname:str
     phone:str
     isActive:bool
+
+
+class barbersResponseUpdate(BaseModel):
+    name: str | None = None
+    lastname: str | None = None
+    phone: str | None = None
+    isActive: bool | None = None

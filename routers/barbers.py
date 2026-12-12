@@ -1,6 +1,6 @@
 from fastapi import APIRouter,Depends,HTTPException
 from models.barbers import Barber
-from schemas.barbers_schema import barbersResponseCreate
+from schemas.barbers_schema import barbersResponseCreate,barbersResponseUpdate
 from database import get_db
 from sqlalchemy.orm import Session
 
@@ -18,3 +18,62 @@ def barber_add(barber_add:barbersResponseCreate,db:Session=Depends(get_db)):
     db.commit()
     db.refresh(new_barber)
     return new_barber
+
+@router.get("/info/{id}")
+def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
+
+    berber_get=db.query(Barber).filter(Barber.id==id).first()
+    if berber_get is None:
+        raise HTTPException(status_code=404,detail="This staff is not available")
+    return berber_get
+
+
+@router.get("/list")
+def barber_bilgi_getir(db: Session = Depends(get_db)):
+
+    berber_get = db.query(Barber).all()
+
+    if not berber_get:
+        raise HTTPException(status_code=404,detail="No barbers found")
+
+    return berber_get
+
+
+@router.delete("/delete/{id}")
+def barber_sil(id: int, db: Session = Depends(get_db)):
+
+    berber_delete = db.query(Barber).filter(Barber.id == id).first()
+    berber_isim= f'{berber_delete.name} {berber_delete.lastname}'
+    if not berber_delete:
+        raise HTTPException(
+            status_code=404,
+            detail="Berber bulunamadı"
+        )
+
+    db.delete(berber_delete)
+    db.commit()
+
+    return {
+        "message": f"{berber_isim} Berber başarıyla silindi."
+    }
+
+@router.patch("/update/{id}")
+def update_barber(
+    id: int,
+    barber_guncelle: barbersResponseUpdate,
+    db: Session = Depends(get_db)
+):
+    update_barber = db.query(Barber).filter(Barber.id == id).first()
+
+    if update_barber is None:
+        raise HTTPException(status_code=404, detail="Berber bulunamadı")
+
+    update_data = barber_guncelle.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(update_barber, key, value)
+
+    db.commit()
+    db.refresh(update_barber)
+
+    return update_barber
