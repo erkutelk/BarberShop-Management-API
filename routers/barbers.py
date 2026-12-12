@@ -1,6 +1,6 @@
 from fastapi import APIRouter,Depends,HTTPException
 from models.barbers import Barber
-from schemas.barbers_schema import barbersResponseCreate
+from schemas.barbers_schema import barbersResponseCreate,barbersResponseUpdate
 from database import get_db
 from sqlalchemy.orm import Session
 
@@ -56,3 +56,24 @@ def barber_sil(id: int, db: Session = Depends(get_db)):
     return {
         "message": f"{berber_isim} Berber başarıyla silindi."
     }
+
+@router.patch("/update/{id}")
+def update_barber(
+    id: int,
+    barber_guncelle: barbersResponseUpdate,
+    db: Session = Depends(get_db)
+):
+    update_barber = db.query(Barber).filter(Barber.id == id).first()
+
+    if update_barber is None:
+        raise HTTPException(status_code=404, detail="Berber bulunamadı")
+
+    update_data = barber_guncelle.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(update_barber, key, value)
+
+    db.commit()
+    db.refresh(update_barber)
+
+    return update_barber
