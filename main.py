@@ -18,7 +18,7 @@ Base.metadata.create_all(bind=engine)
 #Projemizi parçalra ayırdık bu yüzden bunu kullanmamız gerek
 # app.include_router(customer_router,prefix="/customers",tags=["Müşteriler"])
 
-app.include_router(barbar_router,prefix="/barbar/add",tags=["Yönetim"])
+app.include_router(barbar_router,prefix="/barbar",tags=["Yönetim"])
 app.include_router(sac_ekleme,prefix="/hair-style",tags=["Hair Style"])
 app.include_router(customer_router,prefix="/customers",tags=["Müşteriler"])
 

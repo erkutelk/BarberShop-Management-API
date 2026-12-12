@@ -19,7 +19,7 @@ def barber_add(barber_add:barbersResponseCreate,db:Session=Depends(get_db)):
     db.refresh(new_barber)
     return new_barber
 
-@router.get("barber/info/{id}")
+@router.get("/info/{id}")
 def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
 
     berber_get=db.query(Barber).filter(Barber.id==id).first()
@@ -28,11 +28,22 @@ def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
     return berber_get
 
 
-@router.delete("/barber/delete/{id}")
+@router.get("/list")
+def barber_bilgi_getir(db: Session = Depends(get_db)):
+
+    berber_get = db.query(Barber).all()
+
+    if not berber_get:
+        raise HTTPException(status_code=404,detail="No barbers found")
+
+    return berber_get
+
+
+@router.delete("/delete/{id}")
 def barber_sil(id: int, db: Session = Depends(get_db)):
 
     berber_delete = db.query(Barber).filter(Barber.id == id).first()
-
+    berber_isim= f'{berber_delete.name} {berber_delete.lastname}'
     if not berber_delete:
         raise HTTPException(
             status_code=404,
@@ -43,5 +54,5 @@ def barber_sil(id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {
-        "message": f"Berber başarıyla silindi. ID: {id}"
+        "message": f"{berber_isim} Berber başarıyla silindi."
     }
