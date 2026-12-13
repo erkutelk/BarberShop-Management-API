@@ -119,3 +119,30 @@ def rastgele_sac_verisi():
         "isActive": fake.boolean(),
         "price": fake.random_int(min=100, max=2000)
     }
+
+
+#-------------Barber
+
+import pytest
+
+
+def default_data(name: str, lastname: str, phone: str, isActive: bool):
+    return {
+        "name": name,
+        "lastname": lastname,
+        "phone": phone,
+        "isActive": isActive
+    }
+
+
+@pytest.fixture
+def barber_create(client):
+    def _barber_create(name, lastname, phone, isActive):
+        data = default_data(name, lastname, phone, isActive)
+        print(data)
+        response = client.post("/barbar/", json=data)
+
+        return response
+
+    return _barber_create
+
