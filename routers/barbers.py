@@ -39,6 +39,7 @@ def barber_bilgi_getir(db: Session = Depends(get_db)):
     return berber_get
 
 
+
 @router.delete("/delete/{id}")
 def barber_sil(id: int, db: Session = Depends(get_db)):
     berber_delete = db.query(Barber).filter(Barber.id == id).first()
@@ -50,6 +51,14 @@ def barber_sil(id: int, db: Session = Depends(get_db)):
         )
 
     berber_isim = f"{berber_delete.name} {berber_delete.lastname}"
+
+    db.delete(berber_delete)
+    db.commit()
+
+    return {
+        "message": f"{berber_isim} başarıyla silindi."
+    }
+
 
 @router.patch("/update/{id}")
 def update_barber(

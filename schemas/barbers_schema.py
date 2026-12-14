@@ -58,6 +58,7 @@ class BarberCreate(BaseModel):
         return value
     
 class barbersResponseUpdate(BaseModel):
+    id: int
     name: str | None = None
     lastname: str | None = None
     phone: str | None = None
