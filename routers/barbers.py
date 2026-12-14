@@ -1,12 +1,12 @@
 from fastapi import APIRouter,Depends,HTTPException
 from models.barbers import Barber
-from schemas.barbers_schema import barbersResponseCreate,barbersResponseUpdate
+from schemas.barbers_schema import BarberCreate, barbersResponseUpdate
 from database import get_db
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 @router.post("/",summary="Berber Kayıt")
-def barber_add(barber_add:barbersResponseCreate,db:Session=Depends(get_db)):
+def barber_add(barber_add: BarberCreate, db: Session = Depends(get_db)):
 
     new_barber=Barber(
         name = barber_add.name,
@@ -39,23 +39,26 @@ def barber_bilgi_getir(db: Session = Depends(get_db)):
     return berber_get
 
 
+
 @router.delete("/delete/{id}")
 def barber_sil(id: int, db: Session = Depends(get_db)):
-
     berber_delete = db.query(Barber).filter(Barber.id == id).first()
-    berber_isim= f'{berber_delete.name} {berber_delete.lastname}'
+
     if not berber_delete:
         raise HTTPException(
             status_code=404,
             detail="Berber bulunamadı"
         )
 
+    berber_isim = f"{berber_delete.name} {berber_delete.lastname}"
+
     db.delete(berber_delete)
     db.commit()
 
     return {
-        "message": f"{berber_isim} Berber başarıyla silindi."
+        "message": f"{berber_isim} başarıyla silindi."
     }
+
 
 @router.patch("/update/{id}")
 def update_barber(

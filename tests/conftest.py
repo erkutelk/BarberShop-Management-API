@@ -119,3 +119,60 @@ def rastgele_sac_verisi():
         "isActive": fake.boolean(),
         "price": fake.random_int(min=100, max=2000)
     }
+
+
+#-------------Barber
+
+import pytest
+
+
+def default_data(name: str, lastname: str, phone: str, isActive: bool):
+    return {
+        "name": name,
+        "lastname": lastname,
+        "phone": phone,
+        "isActive": isActive
+    }
+
+
+@pytest.fixture
+def barber_create(client):
+    def _barber_create(name, lastname, phone, isActive):
+        data = default_data(name, lastname, phone, isActive)
+        response = client.post("/barbar/", json=data)
+
+        return response
+
+    return _barber_create
+
+@pytest.fixture
+def delete_barber(client):
+    def _barber_delete(id):
+        data=client.delete(f"/barbar/delete/{id}")
+        return data
+    return _barber_delete
+
+@pytest.fixture
+def get_berbar(client):
+    def _get_barber(id):
+        data=client.get(f"/barbar/info/{id}")
+        return data
+    return _get_barber
+
+
+@pytest.fixture
+def berbar_guncelle(client):
+    def _berbar_guncelle(id):
+        data = {
+            "id": id,
+            "name": "Bu bilgi güncellenmiştir"
+        }
+
+        response = client.patch(
+            f"/barbar/update/{id}",
+            json=data
+        )
+
+        return response
+
+    return _berbar_guncelle
