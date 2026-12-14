@@ -4,7 +4,7 @@ def test_berber_olusturma_olumlu(barber_create):
     response = barber_create(
         "erkut",
         "elik",
-        "011111111111",
+        "05537924045",
         True
     )
 
@@ -14,7 +14,7 @@ def test_berber_olusturma_olumlu(barber_create):
 
     assert data["name"] == "erkut"
     assert data["lastname"] == "elik"
-    assert data["phone"] == "05537924041"
+    assert data["phone"] == "05537924045"
     assert data["isActive"] is True
 
 
