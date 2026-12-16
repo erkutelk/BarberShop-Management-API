@@ -4,6 +4,8 @@ from sqlalchemy import Column,Integer,String,Date,DateTime,Boolean,Numeric
 class extra_service(Base):
     __tablename__='extra_service'
     id=Column(Integer,primary_key=True,index=True)
-    service_name=Column(String(120))
+    service_name=Column(String(120),unique=True)
     price=Column(Numeric(10,2),nullable=False)
     isActive=Column(Boolean,default=True)
+    description=Column(String(200))
+    duration=Column(Integer,nullable=False)
