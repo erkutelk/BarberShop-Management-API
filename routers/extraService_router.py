@@ -1,10 +1,23 @@
-from fastapi import APIRouter,Depends,HTTPException
+from fastapi import APIRouter,Depends,HTTPException,Query
 from models.extra_service import extra_service
 from schemas.extra_service import extraService,extraService_get,extraService_patch
 from database import get_db
 from sqlalchemy.orm import Session
 
 router = APIRouter()
+
+@router.get("/search", response_model=list[extraService_get])
+def extra_service_search(
+    service_name: str,
+    db: Session = Depends(get_db)
+):
+
+    extra_service_data = db.query(extra_service).filter(
+        extra_service.service_name.ilike(f"%{service_name}%")
+    ).all()
+
+    return extra_service_data
+
 
 @router.post('/',summary="Extra servis ekler")
 def extra_service_name(extra_service_add_object:extraService,db:Session=Depends(get_db)):
@@ -65,7 +78,7 @@ def extra_serviceUpdate(id: int,extra_service_update: extraService_patch,db: Ses
 
     return extra_service_data
 
-@router.delete("delete/{id}",summary="extra servisleri siler")
+@router.delete("/delete/{id}",summary="extra servisleri siler")
 def extra_service_delete(id: int, db: Session = Depends(get_db)):
     extra_service_delete = db.query(extra_service).filter(extra_service.id == id).first()
 
@@ -82,12 +95,24 @@ def extra_service_delete(id: int, db: Session = Depends(get_db)):
         "message": f"Başarıyla silindi."
     }
 
-@router.get("/",summary="Bütün extra servisleri getirir")
-def butun_extra_serviceleri_getir(db:Session=Depends(get_db)):
-    all_extra_service=db.query(extra_service).all()
+@router.get(
+    "/",
+    response_model=list[extraService_get],
+    summary="Ekstra hizmetleri sayfalı olarak listeler"
+)
+def butun_extra_serviceleri_getir(
+    page: int = Query(1, ge=1, description="Sayfa numarası"),
+    limit: int = Query(10, ge=1, le=100, description="Sayfa başına kayıt sayısı"),
+    db: Session = Depends(get_db)
+):
+    offset = (page - 1) * limit
 
-    
-    if not all_extra_service:
-        raise HTTPException(status_code=404,detail="No extra service found")
+    services = (
+        db.query(extra_service)
+        .order_by(extra_service.id.asc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
 
-    return all_extra_service
+    return services
