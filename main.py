@@ -21,5 +21,4 @@ Base.metadata.create_all(bind=engine)
 app.include_router(barbar_router,prefix="/barbar",tags=["Berber"])
 app.include_router(sac_ekleme,prefix="/hair-style",tags=["Hair Style"])
 app.include_router(customer_router,prefix="/customers",tags=["Müşteriler"])
-
-app.include_router(extraservice_router,prefix="/extra-service-add",tags=["extra-service-add"])
+app.include_router(extraservice_router,prefix="/extra-service",tags=["extra-service"])
