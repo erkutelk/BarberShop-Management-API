@@ -1,6 +1,7 @@
 from database import Base
 from sqlalchemy import Column, Integer, String, Date, DateTime, Boolean
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 class Customer(Base):
     __tablename__ ="customers"
@@ -12,3 +13,4 @@ class Customer(Base):
     email=Column(String(50),nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     is_active = Column(Boolean, default=True)
+    appointments = relationship("Appointment", back_populates="customer")
