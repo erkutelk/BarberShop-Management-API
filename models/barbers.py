@@ -1,6 +1,7 @@
 from database import Base
 from sqlalchemy import Column, Integer, String, Date, DateTime, Boolean
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 class Barber(Base):
     __tablename__="barbers"
@@ -9,3 +10,4 @@ class Barber(Base):
     lastname=Column(String(50))
     phone=Column(String(11))
     isActive=Column(Boolean,default=True)
+    appointments = relationship("Appointment", back_populates="barber")
