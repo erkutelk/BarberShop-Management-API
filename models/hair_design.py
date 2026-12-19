@@ -3,6 +3,7 @@ from sqlalchemy import Column,Integer,String,Date,DateTime,Boolean,Numeric
 from sqlalchemy.orm import relationship
 
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 class Hairstyles(Base):
     __tablename__="hairstyles"

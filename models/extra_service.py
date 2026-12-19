@@ -14,5 +14,4 @@ class extra_service(Base):
         "Appointment",
         secondary="appointment_extra_service",
         back_populates="extra_services",
-        viewonly=True,
     )

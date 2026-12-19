@@ -1,18 +1,17 @@
 from database import Base
-from sqlalchemy import Column, Integer, String, DateTime, Numeric, ForeignKey
+from sqlalchemy import Column,Integer,String,Date,DateTime,Boolean,Numeric,ForeignKey
 from sqlalchemy.orm import relationship
 
 
 class Appointment(Base):
-    __tablename__ = "appointment"
-
-    id = Column(Integer, index=True, primary_key=True)
-    customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
-    barber_id = Column(Integer, ForeignKey("barbers.id"), nullable=False)
-    hair_design_id = Column(Integer, ForeignKey("hairstyles.id"), nullable=False)
+    __tablename__="appointment"
+    id=Column(Integer,index=True,primary_key=True)
+    customer_id=Column(Integer,ForeignKey("customers.id"))
+    barber_id=Column(Integer,ForeignKey("barbers.id"))
+    hair_design_id=Column(Integer,ForeignKey("hairstyles.id"))
 
     appointment_date = Column(DateTime, nullable=False)
-    status = Column(String(30), default="Bekliyor", nullable=False)
+    status = Column(String, default="Bekliyor")
     total_price = Column(Numeric(10, 2), nullable=False)
 
     customer = relationship("Customer", back_populates="appointments")
@@ -22,5 +21,4 @@ class Appointment(Base):
         "extra_service",
         secondary="appointment_extra_service",
         back_populates="appointments",
-        viewonly=True,
     )
