@@ -2,6 +2,7 @@ from database import Base
 from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 class Barber(Base):
     __tablename__="barbers"
