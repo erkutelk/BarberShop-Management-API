@@ -2,6 +2,7 @@ from database import Base
 from sqlalchemy import Column,Integer,String,Date,DateTime,Boolean,Numeric
 
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
 class Hairstyles(Base):
     __tablename__="hairstyles"
@@ -10,3 +11,4 @@ class Hairstyles(Base):
     description=Column(String(500),nullable=False)
     isActive=Column(Boolean,default=True)
     price=Column(Numeric(10,2),nullable=False)
+    appointments = relationship("Appointment", back_populates="hair_design")

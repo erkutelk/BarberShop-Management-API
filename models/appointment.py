@@ -1,10 +1,9 @@
 from database import Base
 from sqlalchemy import Column,Integer,String,Date,DateTime,Boolean,Numeric,ForeignKey
+from sqlalchemy.orm import relationship
 
-from sqlalchemy.sql import func
 
-
-class appointment(Base):
+class Appointment(Base):
     __tablename__="appointment"
     id=Column(Integer,index=True,primary_key=True)
     customer_id=Column(Integer,ForeignKey("customers.id"))
@@ -14,3 +13,12 @@ class appointment(Base):
     appointment_date = Column(DateTime, nullable=False)
     status = Column(String, default="Bekliyor")
     total_price = Column(Numeric(10, 2), nullable=False)
+
+    customer = relationship("Customer", back_populates="appointments")
+    barber = relationship("Barber", back_populates="appointments")
+    hair_design = relationship("Hairstyles", back_populates="appointments")
+    extra_services = relationship(
+        "extra_service",
+        secondary="appointment_extra_service",
+        back_populates="appointments",
+    )
