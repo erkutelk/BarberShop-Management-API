@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -20,6 +20,108 @@ from schemas.appointment_schema import (
 router = APIRouter()
 
 VALID_STATUSES = {"Bekliyor", "Onaylandi", "Tamamlandi", "Iptal"}
+WORK_START_HOUR = 10
+WORK_END_HOUR = 18
+SLOT_INTERVAL_MINUTES = 20
+
+
+@router.get("/available-slots")
+def available_appointment_slots(
+    barber_id: int = Query(gt=0),
+    selected_date: date = Query(),
+    db: Session = Depends(get_db),
+):
+    barber = db.query(Barber).filter(
+        Barber.id == barber_id,
+        Barber.isActive == True,
+    ).first()
+    if barber is None:
+        raise HTTPException(status_code=404, detail="Aktif berber bulunamadı")
+
+    start = datetime.combine(selected_date, time(hour=WORK_START_HOUR))
+    end = datetime.combine(selected_date, time(hour=WORK_END_HOUR))
+
+    occupied = set(
+        row.appointment_date
+        for row in db.query(Appointment.appointment_date).filter(
+            Appointment.barber_id == barber_id,
+            Appointment.appointment_date >= start,
+            Appointment.appointment_date <= end,
+            Appointment.status != "Iptal",
+        ).all()
+    )
+
+    available_slots = []
+    for hour in range(WORK_START_HOUR, WORK_END_HOUR):
+        slot = datetime.combine(selected_date, time(hour=hour))
+        if slot > datetime.now() and slot not in occupied:
+            available_slots.append(slot.isoformat())
+
+    return {
+        "barber_id": barber_id,
+        "date": selected_date.isoformat(),
+        "available_slots": available_slots,
+    }
+
+
+@router.get("/available-minute-slots")
+def available_minute_slots(
+    barber_id: int = Query(gt=0),
+    selected_date: date = Query(),
+    selected_hour: int = Query(ge=WORK_START_HOUR, lt=WORK_END_HOUR),
+    db: Session = Depends(get_db),
+):
+    barber = db.query(Barber).filter(
+        Barber.id == barber_id,
+        Barber.isActive == True,
+    ).first()
+    if barber is None:
+        raise HTTPException(status_code=404, detail="Aktif berber bulunamadı")
+
+    start = datetime.combine(selected_date, time(hour=selected_hour))
+    end = start + timedelta(hours=1)
+    occupied = set(
+        row.appointment_date
+        for row in db.query(Appointment.appointment_date).filter(
+            Appointment.barber_id == barber_id,
+            Appointment.appointment_date >= start,
+            Appointment.appointment_date <= end,
+            Appointment.status != "Iptal",
+        ).all()
+    )
+
+    available_slots = []
+    slot = start
+    while slot < end:
+        if slot > datetime.now() and slot not in occupied:
+            available_slots.append(slot.isoformat())
+        slot += timedelta(minutes=SLOT_INTERVAL_MINUTES)
+
+    next_hour_slot = end
+    if (
+        end.hour < WORK_END_HOUR
+        and next_hour_slot > datetime.now()
+        and next_hour_slot not in occupied
+    ):
+        available_slots.append(next_hour_slot.isoformat())
+
+    if end.hour >= WORK_END_HOUR:
+        available_slots = [
+            slot
+            for slot in available_slots
+            if datetime.fromisoformat(slot) < datetime.combine(
+                selected_date,
+                time(hour=WORK_END_HOUR),
+            )
+        ]
+
+    return {
+        "barber_id": barber_id,
+        "date": selected_date.isoformat(),
+        "selected_hour": selected_hour,
+        "interval_minutes": SLOT_INTERVAL_MINUTES,
+        "available_slots": available_slots,
+    }
 
 
 @router.post("/", response_model=AppointmentResponse, status_code=201)
@@ -31,6 +133,18 @@ def create_appointment(
         raise HTTPException(
             status_code=422,
             detail="Randevu tarihi gelecekte olmalıdır",
+        )
+
+    appointment_time = appointment_data.appointment_date
+    if (
+        appointment_time.minute not in {0, 20, 40}
+        or appointment_time.second != 0
+        or appointment_time.microsecond != 0
+        or not WORK_START_HOUR <= appointment_time.hour < WORK_END_HOUR
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Randevu saati {WORK_START_HOUR}:00 ile {WORK_END_HOUR}:00 arasında saat başı olmalıdır",
         )
 
     customer = db.query(Customer).filter(
