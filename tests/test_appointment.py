@@ -11,6 +11,8 @@ def appointment_ids(client):
             "phone": "05551112233",
             "birth_date": None,
             "email": "ahmet@example.com",
+            "password": "Güvenli123",
+            "password_repeat": "Güvenli123",
         },
     )
     assert customer_response.status_code == 200
@@ -103,3 +105,58 @@ def test_ayni_berber_ve_saate_ikinci_randevu_reddedilir(
 
     assert first_response.status_code == 201
     assert second_response.status_code == 409
+
+
+def test_musait_saatlerde_dolu_randevu_yoktur(client, appointment_ids):
+    payload = {
+        "customer_id": appointment_ids["customer_id"],
+        "barber_id": appointment_ids["barber_id"],
+        "hair_design_id": appointment_ids["hair_design_id"],
+        "appointment_date": "2027-03-10T10:00:00",
+        "extra_service_ids": [],
+    }
+    create_response = client.post("/appointments/", json=payload)
+    assert create_response.status_code == 201
+
+    slots_response = client.get(
+        "/appointments/available-slots",
+        params={
+            "barber_id": appointment_ids["barber_id"],
+            "selected_date": "2027-03-10",
+        },
+    )
+
+    assert slots_response.status_code == 200
+    available_slots = slots_response.json()["available_slots"]
+    assert "2027-03-10T10:00:00" not in available_slots
+    assert "2027-03-10T11:00:00" in available_slots
+
+
+def test_secili_saat_icin_20_dakikalik_alt_saatler(client, appointment_ids):
+    occupied = client.post(
+        "/appointments/",
+        json={
+            "customer_id": appointment_ids["customer_id"],
+            "barber_id": appointment_ids["barber_id"],
+            "hair_design_id": appointment_ids["hair_design_id"],
+            "appointment_date": "2027-03-10T10:20:00",
+            "extra_service_ids": [],
+        },
+    )
+    assert occupied.status_code == 201
+
+    response = client.get(
+        "/appointments/available-minute-slots",
+        params={
+            "barber_id": appointment_ids["barber_id"],
+            "selected_date": "2027-03-10",
+            "selected_hour": 10,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["available_slots"] == [
+        "2027-03-10T10:00:00",
+        "2027-03-10T10:40:00",
+        "2027-03-10T11:00:00",
+    ]
