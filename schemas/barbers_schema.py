@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator,Field,ValidationInfo
+from pydantic import BaseModel, field_validator, Field, ValidationInfo
 import re
 
 class barbersResponse_detail(BaseModel):
