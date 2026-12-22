@@ -95,3 +95,14 @@ class AppointmentResponse(BaseModel):
     extra_services: list[AppointmentExtraService] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AppointmentMyListResponse(BaseModel):
+    id: int
+    appointment_date: datetime
+    status: str
+    total_price: Decimal
+    barber: AppointmentBarber
+    hair_design: AppointmentHairDesign
+    extra_services: list[AppointmentExtraService] = Field(default_factory=list)
+    model_config = ConfigDict(from_attributes=True)
