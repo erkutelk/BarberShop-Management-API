@@ -2,11 +2,10 @@ from pydantic import BaseModel, field_validator, Field, ValidationInfo
 import re
 
 class barbersResponse_detail(BaseModel):
-    id: int
     name: str
     lastname: str
-    phone: str
-    isActive: bool
+    # phone: str
+    # isActive: bool
 
 
 class barbersResponseTable(BaseModel):
