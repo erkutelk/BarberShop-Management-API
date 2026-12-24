@@ -5,8 +5,8 @@ from routers.barbers import router as barbar_router
 from routers.hair_design import router as sac_ekleme
 from routers.extraService_router import router as extraservice_router
 from routers.auth import router as auth_router
-from routers.appointment import router as appointment_router
-from models import Customer, Barber, User
+from routers.salary_information import router as maas_bilgileri
+from routers.salary_history import router as gecmis_maas_bilgileri
 
 from database import Base, engine
 
@@ -26,4 +26,5 @@ app.include_router(sac_ekleme,prefix="/hair-style",tags=["Hair Style"])
 app.include_router(customer_router,prefix="/customers",tags=["Müşteriler"])
 app.include_router(extraservice_router,prefix="/extra-service",tags=["extra-service"])
 app.include_router(auth_router,prefix="/auth",tags=["Kimlik Doğrulama"])
-app.include_router(appointment_router, prefix="/appointments", tags=["Randevular"])
+app.include_router(maas_bilgileri,prefix="/maas-bilgileri",tags=["Maaş Bilgileri"])
+app.include_router(gecmis_maas_bilgileri,prefix="/salary-history",tags=["Eski Maaş Bilgileri"])
