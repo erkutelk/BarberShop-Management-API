@@ -3,6 +3,8 @@ from models.barbers import Barber
 from schemas.barbers_schema import BarberCreate, barbersResponseUpdate
 from database import get_db
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
+
 
 router = APIRouter()
 @router.post("/",summary="Berber Kayıt")
@@ -19,14 +21,23 @@ def barber_add(barber_add: BarberCreate, db: Session = Depends(get_db)):
     db.refresh(new_barber)
     return new_barber
 
-@router.get("/info/{id}")
-def barber_bilgi_getir(id:int,db:Session=Depends(get_db)):
+@router.get("/search")
+def barber_search(name: str = None, db: Session = Depends(get_db)):
 
-    berber_get=db.query(Barber).filter(Barber.id==id).first()
-    if berber_get is None:
-        raise HTTPException(status_code=404,detail="This staff is not available")
+    query = db.query(Barber)
+
+    if name:
+        query = query.filter(or_(Barber.name.ilike(f"%{name}%"),Barber.lastname.ilike(f"%{name}%")))
+        
+    berber_get = query.all()
+
+    if not berber_get:
+        raise HTTPException(
+            status_code=404,
+            detail="Personel kaydı yok"
+        )
+
     return berber_get
-
 
 @router.get("/list")
 def barber_bilgi_getir(db: Session = Depends(get_db)):
