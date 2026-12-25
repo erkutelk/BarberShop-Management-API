@@ -10,6 +10,10 @@ router = APIRouter()
 @router.post("/",summary="Berber Kayıt")
 def barber_add(barber_add: BarberCreate, db: Session = Depends(get_db)):
 
+    phone_control=db.query(Barber).filter(Barber.phone==barber_add.phone).first()
+    if phone_control:
+        raise HTTPException(status_code=400,detail="Bu telefon numarası başka bir personele kayıtlı")
+
     new_barber=Barber(
         name = barber_add.name,
         lastname = barber_add.lastname,
@@ -28,7 +32,7 @@ def barber_search(name: str = None, db: Session = Depends(get_db)):
 
     if name:
         query = query.filter(or_(Barber.name.ilike(f"%{name}%"),Barber.lastname.ilike(f"%{name}%")))
-        
+
     berber_get = query.all()
 
     if not berber_get:
