@@ -9,10 +9,6 @@ from core.auth import get_current_user, require_role
 
 router = APIRouter()
 
-@router.post("/employee-add")
-def employee_add():
-    return {"message": "Employee added"}
-
 @router.post("/", summary="Müşteri kayıt")
 def coustemer(coustemer: CustomerCreate, db: Session = Depends(get_db)):
     # Müşteri ve kullanıcı kaydını birlikte oluşturur.
@@ -56,19 +52,49 @@ def coustemer(coustemer: CustomerCreate, db: Session = Depends(get_db)):
 
     return new_customer
 
-@router.get("/", summary="Müşterileri gör", response_model=list[CustomerResponse])
+from typing import Literal
+
+from datetime import datetime
+from sqlalchemy import func
+
+@router.get("/all", summary="Müşterileri gör", response_model=list[CustomerResponse])
 def musterileri_gor(
     search: str | None = Query(None),
+    is_active: bool | None = Query(None),
+    start_date: datetime | None = Query(None),
+    end_date: datetime | None = Query(None),
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role("admin")),
 ):
-    # Yalnızca admin rolündeki kullanıcıların arama yaparak tüm müşterileri görmesini sağlar.
     query = db.query(Customer)
 
     if search:
-        query = query.filter(Customer.first_name.ilike(f"%{search}%"))
+        query = query.filter(
+            Customer.first_name.ilike(f"%{search}%")
+        )
 
-    return query.all()
+    if is_active is not None:
+        query = query.filter(Customer.is_active == is_active)
+
+    if start_date:
+        query = query.filter(Customer.created_at >= start_date)
+
+    if end_date:
+        query = query.filter(Customer.created_at <= end_date)
+
+    offset = (page - 1) * limit
+
+    customers = (
+        query
+        .order_by(Customer.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    return customers
+
 
 
 @router.post("/register")
