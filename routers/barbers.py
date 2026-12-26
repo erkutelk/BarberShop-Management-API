@@ -31,10 +31,14 @@ def barber_add(barber_add: BarberCreate, db: Session = Depends(get_db)):
 
 from typing import Literal
 
+
+
 @router.get("/list", response_model=list[barbersResponseTable])
 def barber_bilgi_getir(
     name: str | None = None,
     search_type: Literal["startswith", "endswith", "contains", "exact"] = "contains",
+    page: int = 1,
+    limit: int = 10,
     db: Session = Depends(get_db)
 ):
     query = db.query(Barber)
@@ -44,20 +48,33 @@ def barber_bilgi_getir(
 
         if search_type == "startswith":
             search = f"{name}%"
-            condition = or_(Barber.name.ilike(search),Barber.lastname.ilike(search))
 
         elif search_type == "endswith":
             search = f"%{name}"
-            condition = or_(Barber.name.ilike(search),Barber.lastname.ilike(search))
 
         elif search_type == "exact":
-            condition = or_(Barber.name.ilike(name),Barber.lastname.ilike(name))
+            search = name
+
         else:
             search = f"%{name}%"
-            condition = or_(Barber.name.ilike(search),Barber.lastname.ilike(search))
+
+        condition = or_(
+            Barber.name.ilike(search),
+            Barber.lastname.ilike(search)
+        )
+
         query = query.filter(condition)
 
-    berber_get = query.all()
+    # Sayfalama
+    offset = (page - 1) * limit
+
+    berber_get = (
+        query
+        .order_by(Barber.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
 
     if not berber_get:
         raise HTTPException(
@@ -66,8 +83,6 @@ def barber_bilgi_getir(
         )
 
     return berber_get
-
-
 
 
 
