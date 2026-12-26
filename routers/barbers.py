@@ -20,10 +20,12 @@ def barber_add(barber_add: BarberCreate, db: Session = Depends(get_db)):
         phone = barber_add.phone,
         isActive = barber_add.isActive)
 
+
+    deger=f"{new_barber.name} {new_barber.lastname} başarılı bir şekilde eklenmiştir"
     db.add(new_barber)
     db.commit()
     db.refresh(new_barber)
-    return new_barber
+    return {"message":deger}
 
 
 
