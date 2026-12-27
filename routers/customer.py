@@ -2,7 +2,7 @@ from fastapi import APIRouter,Depends,HTTPException,Query
 from models.customer import Customer
 from sqlalchemy.orm import Session
 from database import get_db
-from schemas.customer import CustomerCreate,CustomerResponse
+from schemas.customer import CustomerCreate, CustomerResponse, CustomerUpdate
 from models.user import User
 from core.security import hash_password
 from core.auth import get_current_user, require_role
@@ -160,3 +160,59 @@ def get_my_customer_profile(
         )
 
     return current_user.customer
+
+
+@router.patch("/me", response_model=CustomerResponse)
+def update_my_customer_profile(
+    update_data: CustomerUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    customer = current_user.customer
+    if customer is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Müşteri hesabı bulunamadı.",
+        )
+
+    changes = update_data.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(
+            status_code=400,
+            detail="Güncellenecek herhangi bir bilgi gönderilmedi.",
+        )
+
+    if "email" in changes:
+        new_email = str(changes["email"])
+        existing_user = db.query(User).filter(
+            User.email == new_email,
+            User.id != current_user.id,
+        ).first()
+        if existing_user:
+            raise HTTPException(
+                status_code=409,
+                detail="Bu e-posta adresi başka bir hesapta kullanılıyor.",
+            )
+
+    if "phone" in changes:
+        new_phone = changes["phone"]
+        existing_customer = db.query(Customer).filter(
+            Customer.phone == new_phone,
+            Customer.id != customer.id,
+        ).first()
+        if existing_customer:
+            raise HTTPException(
+                status_code=409,
+                detail="Bu telefon numarası başka bir müşteride kullanılıyor.",
+            )
+
+    for key, value in changes.items():
+        setattr(customer, key, value)
+
+    if "email" in changes:
+        current_user.email = str(changes["email"])
+
+    db.commit()
+    db.refresh(customer)
+
+    return customer

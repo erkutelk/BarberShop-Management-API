@@ -50,3 +50,29 @@ class CustomerCreate(BaseModel):
             raise ValueError("Şifreler birbiriyle aynı değil.")
 
         return self
+
+
+class CustomerUpdate(BaseModel):
+    email: EmailStr | None = None
+    birth_date: date | None = None
+    phone: str | None = None
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None):
+        if value is None:
+            return value
+
+        value = value.strip()
+        if not re.fullmatch(r"05\d{9}", value):
+            raise ValueError(
+                "Telefon numarası '05XXXXXXXXX' formatında olmalıdır."
+            )
+        return value
+
+    @field_validator("birth_date")
+    @classmethod
+    def validate_birth_date(cls, value: date | None):
+        if value is not None and value > date.today():
+            raise ValueError("Doğum tarihi gelecekte olamaz.")
+        return value
