@@ -6,19 +6,73 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 
+from fastapi import Depends, Query
+from sqlalchemy.orm import Session
+from typing import Literal
+
 @router.get("/search", response_model=list[extraService_get])
 def extra_service_search(
-    service_name: str,
+    service_name: str | None = Query(None),
+    description: str | None = Query(None),
+
+    min_price: float | None = Query(None, ge=0),
+    max_price: float | None = Query(None, ge=0),
+
+    min_duration: int | None = Query(None, ge=0),
+    max_duration: int | None = Query(None, ge=0),
+
+    isActive: bool | None = Query(None),
+
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+
+    order_by: Literal["service_name", "price", "duration"] = "service_name",
+    order: Literal["asc", "desc"] = "asc",
+
     db: Session = Depends(get_db)
 ):
+    query = db.query(extra_service)
 
-    extra_service_data = db.query(extra_service).filter(
-        extra_service.service_name.ilike(f"%{service_name}%")
-    ).all()
+    # Hizmet adına göre arama
+    if service_name:
+        query = query.filter(extra_service.service_name.ilike(f"%{service_name}%"))
+
+    # Açıklamaya göre arama
+    if description:
+        query = query.filter(extra_service.description.ilike(f"%{description}%"))
+
+    # Minimum fiyat
+    if min_price is not None:
+        query = query.filter(extra_service.price >= min_price)
+
+    # Maksimum fiyat
+    if max_price is not None:
+        query = query.filter(extra_service.price <= max_price)
+
+    # Minimum süre
+    if min_duration is not None:
+        query = query.filter(extra_service.duration >= min_duration)
+
+    # Maksimum süre
+    if max_duration is not None:
+        query = query.filter(extra_service.duration <= max_duration)
+
+    # Aktif / pasif filtreleme
+    if isActive is not None:
+        query = query.filter(extra_service.isActive == isActive)
+
+    # Sıralama
+    order_column = getattr(extra_service, order_by)
+
+    if order == "desc":
+        query = query.order_by(order_column.desc())
+    else:
+        query = query.order_by(order_column.asc())
+
+    # Sayfalama
+    extra_service_data = query.offset(skip).limit(limit).all()
 
     return extra_service_data
-
-
 @router.post('/',summary="Extra servis ekler")
 def extra_service_name(extra_service_add_object:extraService,db:Session=Depends(get_db)):
 
