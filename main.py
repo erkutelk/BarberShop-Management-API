@@ -8,7 +8,7 @@ from routers.auth import router as auth_router
 from routers.appointment import router as appointment_router
 from routers.salary_information import router as maas_bilgileri
 from routers.salary_history import router as gecmis_maas_bilgileri
-
+from routers.inventory import router as inventory_
 from database import Base, engine
 
 app = FastAPI(
@@ -30,3 +30,4 @@ app.include_router(auth_router,prefix="/auth",tags=["Kimlik Doğrulama"])
 app.include_router(appointment_router,prefix="/appointments",tags=["Randevular"])
 app.include_router(maas_bilgileri,prefix="/maas-bilgileri",tags=["Maaş Bilgileri"])
 app.include_router(gecmis_maas_bilgileri,prefix="/salary-history",tags=["Eski Maaş Bilgileri"])
+app.include_router(inventory_,prefix="/inventory",tags=["Envanter"])
